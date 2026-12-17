@@ -1,0 +1,8 @@
+SimpleITK
+dominate
+pandas
+torchview
+graphviz
+pytorch_lightning
+wandb
+

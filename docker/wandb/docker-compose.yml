@@ -1,0 +1,11 @@
+services:
+  wandb:
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    environment:
+      - WANDB_API_KEY=12ad95c8150befbadb97db2c13e14f666437a4e3
+    image: wandb/local
+    ports:
+      - "8082:8080"
+    volumes:
+      - /train_data/athummerer/sct/wandb:/vol

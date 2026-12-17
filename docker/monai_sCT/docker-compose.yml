@@ -1,0 +1,34 @@
+services:
+  sct_docker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      ssh:
+        - default
+    shm_size: '40G'
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+
+    image: gitlab.lrz.de:5005/lmuk-radonc-phys-res/athummerer/swin-unetr-sct:latest
+
+    volumes:
+      # code directory
+      - /project_data_2/cbct/autoseg/code/:/code
+      # writeable data directory
+      - /train_data/athummerer/sct/:/data
+      # data directory
+      - /train_data/athummerer/autoseg/:/data_full
+      # read-only database directory
+      - /project_data_2/cbct/synthRAD/data/full/B/Task2/AB/:/database:ro
+      # tracking directory
+      - /project_data_2/cbct/tracking/:/tracking
+      # data directory project_data_2/
+      - /project_data_2/cbct/autoseg/data/:/autoseg_data
+    
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0","1","2"]
+              capabilities: [gpu]

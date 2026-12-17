@@ -1,0 +1,80 @@
+project: "sCT_CycleCUT_ResNet_optimized_rigid"
+save_dir: "/code/wandb"
+
+wandb_host: "http://192.168.1.8:8082" 
+wandb_key: "local-7e256de665ecb9eef7d86aecbb6013b9000ad828"
+
+generator_type: "resnet"
+generator_features: 64
+n_residual_blocks: 9
+upsample_mode: "transpose"
+
+mode: "3D"
+spatial_dims: 3
+
+database_path: "/data_full/raw/"
+database_set_path: "/data_full/raw/patient_sets.csv"
+database_mode: "autoseg"
+input_fn: "cbct_s2.nii.gz"
+target_fn: "ct_s2.nii.gz"
+mask_fn: "mask_s2.nii.gz"
+
+cache_dir: "/data/scratch/"
+num_workers: 8
+persistent_workers: true
+pin_memory: true
+prefetch_factor: 2
+
+batch_size: 4
+patch_size: [192, 192, 32]
+num_patches: 8
+
+max_epochs: 200
+initial_lr: 0.0001
+generator_lr: 0.0001
+discriminator_lr: 0.0001
+beta1: 0.5
+beta2: 0.999
+n_epochs_decay: 100
+gradient_clip_val: 1.0
+
+lambda_cycle: 10.0
+lambda_identity: 5.0
+use_nce: true
+lambda_nce: 0.1
+
+nce_layers: [4, 7, 10, 14]
+nce_mlp_dim: 256
+nce_T: 0.07
+num_patches_contrastive: 256
+nce_includes_all_negatives_from_minibatch: false
+learnable_temperature: false
+nce_dropout: false
+
+discriminator_type: "patchgan"
+discriminator_features: 64
+discriminator_layers: 3
+num_scales: 3
+pool_size: 50
+
+accelerator: "gpu"
+devices: [0]
+precision: "bf16-mixed"
+benchmark: true
+float32_matmul_precision: "high"
+# Fused Adam is incompatible with Lightning's gradient clipping under mixed precision.
+# Set gradient_clip_val to 0 before enabling this option.
+fused_adam: false
+
+# Compilation remains opt-in. When enabled, use a mode without CUDA graphs because
+# CycleCUT retains outputs across repeated generator calls within a single step.
+compile_model: true
+compile_mode: "max-autotune-no-cudagraphs"
+
+num_sanity_val_steps: 0
+log_every_n_steps: 1
+logging_interval: "epoch"
+save_every_n_epochs: 1
+
+seed_everything: 38
+detect_anomaly: false

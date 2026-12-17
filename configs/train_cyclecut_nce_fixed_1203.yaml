@@ -1,0 +1,101 @@
+# CycleCUT Configuration File with ResNet Generator
+# This configuration combines cycle consistency with contrastive learning using ResNet generators
+
+# Project and Logging
+project: "sCT_CycleCUT_ResNet_fixed"
+save_dir: "/code/wandb"
+wandb_host: "http://192.168.1.7:8080" 
+wandb_key: "local-7e256de665ecb9eef7d86aecbb6013b9000ad828"
+
+# Generator Configuration
+generator_type: "resnet"  # "swin_unetr" or "resnet"
+generator_features: 64    # Number of features in first generator layer (ngf)
+n_residual_blocks: 9      # Number of residual blocks in ResNet generator
+upsample_mode: "transpose"  # "transpose" or "interpolate"
+
+# Model Configuration
+mode: "3D"  # "2D" or "3D"
+feature_size: 48  # Used for SwinUNETR, ignored for ResNet
+spatial_dims: 3
+
+# Data
+database_path: "/data_full/raw/"
+database_set_path: "/data_full/raw/patient_sets.csv"
+database_mode: "autoseg"
+
+input_fn: "cbct_s2.nii.gz"
+target_fn: "ct_s2_def.nii.gz"
+mask_fn: "mask_s2.nii.gz"
+
+num_workers: 14
+persistent_workers: False
+pin_memory: True
+prefetch_factor: 1
+
+# Training
+batch_size: 1  # Smaller batch size for CycleGAN (2 generators + 2 discriminators)
+patch_size: [192, 192, 32]
+num_patches: 8
+mode: "3D"  # or "2D"
+
+# Training Configuration
+max_epochs: 100
+initial_lr: 0.0001
+generator_lr: 0.0001
+discriminator_lr: 0.0001
+beta1: 0.5
+beta2: 0.999
+step_size: 10
+gamma: 0.5
+n_epochs_decay: 50
+
+# Loss Configuration
+lambda_cycle: 10.0      # Weight for cycle consistency loss
+lambda_identity: 5      # Weight for identity loss
+lambda_nce: 0.1         # Weight for contrastive NCE loss
+use_nce: true           # Use NCE loss
+nce_idt: false          # Use identity for NCE loss
+
+# Contrastive Learning Configuration
+feature_dim: 256        # Dimension of features for contrastive learning
+use_mlp: true          # Use MLP head for contrastive learning
+nce_layers: [4,7,10,14]  # Layers to extract features from (adjusted for ResNet)
+nce_includes_all_negatives_from_minibatch: false
+nce_T: 0.07            # Temperature for contrastive loss
+num_patches_contrastive: 256  # Number of patches for contrastive learning
+
+# Discriminator Configuration
+discriminator_type: "patchgan"  # "patchgan", "spectral", or "multiscale"
+discriminator_features: 64
+discriminator_layers: 3
+num_scales: 3          # For multiscale discriminator only
+
+# Training Stability
+pool_size: 50          # Image pool size for discriminator training
+gradient_clip_val: 0.5 # Gradient clipping
+accumulate_grad_batches: 1
+
+# Hardware Configuration
+accelerator: "gpu"
+devices: [0]
+precision: 16
+num_workers: 4
+
+# Validation and Logging
+num_sanity_val_steps: 0
+log_every_n_steps: 1
+logging_interval: "step"
+save_every_n_epochs: 1
+
+# Pretrained Models (optional)
+# pretrained_generator_A2B: "/path/to/pretrained_A2B.ckpt"
+# pretrained_generator_B2A: "/path/to/pretrained_B2A.ckpt"
+
+# Resume Training (optional)
+# resume_from_checkpoint: "/path/to/checkpoint.ckpt"
+
+# Random Seed
+seed_everything: 38
+
+# Debug Mode
+detect_anomaly: false
