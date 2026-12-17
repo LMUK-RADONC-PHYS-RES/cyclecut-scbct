@@ -7,8 +7,6 @@ This project trains and runs a 3D CycleCUT model for unpaired medical-image tran
 
 The training objective combines adversarial, cycle-consistency, identity, and PatchNCE losses. A corrected implementation is included with direction-specific projection heads and explicitly configured feature samplers.
 
-> **Medical-data notice:** This is a research implementation. Validate model outputs before using them in planning, diagnosis, or any other clinical workflow.
-
 ## Features
 
 - 3D unpaired image translation with PyTorch Lightning
